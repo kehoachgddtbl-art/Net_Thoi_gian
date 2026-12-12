@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Nét Thời Gian</string>
+    <string name="app_subtitle">Hành trình gương mặt qua năm tháng</string>
+    <string name="tab_portrait">Chân dung</string>
+    <string name="tab_milestones">Mốc tuổi</string>
+    <string name="tab_studio">Biến đổi &amp; Video</string>
+    <string name="action_take_photo">Chụp ảnh</string>
+    <string name="action_pick_photo">Chọn từ thư viện</string>
+    <string name="action_change_photo">Đổi ảnh khác</string>
+    <string name="action_generate_timeline">Tạo ảnh theo mốc tuổi</string>
+    <string name="action_stop_generation">Dừng tạo</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_export_video">Xuất &amp; tải video MP4</string>
+    <string name="action_share_video">Chia sẻ video</string>
+    <string name="action_open_video">Xem video</string>
+    <string name="camera_permission_denied">Cần quyền Máy ảnh để chụp ảnh chân dung trực tiếp. Bạn có thể cấp quyền hoặc chọn ảnh từ thư viện.</string>
+    <string name="error_no_photo">Vui lòng chụp hoặc chọn một ảnh khuôn mặt rõ nét trước khi bắt đầu.</string>
+    <string name="error_min_milestones">Vui lòng chọn ít nhất 2 mốc độ tuổi để tạo hiệu ứng biến đổi.</string>
+    <string name="content_desc_hero">Minh họa hành trình gương mặt qua các mốc thời gian</string>
+    <string name="content_desc_source_portrait">Ảnh chân dung khuôn mặt ban đầu</string>
+    <string name="content_desc_morph_canvas">Xem trước hiệu ứng chồng lớp biến đổi từ trẻ đến già</string>
+</resources>

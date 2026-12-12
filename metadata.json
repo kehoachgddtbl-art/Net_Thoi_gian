@@ -1,0 +1,6 @@
+{
+  "name": "Nét Thời Gian",
+  "description": "Tạo ảnh chân dung biến đổi theo từng mốc độ tuổi từ trẻ đến già và xuất video MP4 tải xuống.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
