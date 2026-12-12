@@ -33,37 +33,56 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
-      - name: Create debug keystore
+      - name: Prepare release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          keytool -genkeypair -v -keystore debug.keystore -storepass android \
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            PASS="$KEYSTORE_PASSWORD"
+            echo "Using fixed signing key from secrets."
+          else
+            PASS="tmp$(date +%s)"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" -storepass "$PASS" \
+              -alias upload -keypass "$PASS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Net Thoi Gian,O=Personal,C=VN"
+            echo "::warning::Using a temporary signing key - uninstall the old app before installing this build."
+          fi
+          echo "::add-mask::$PASS"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          # debug signing config must exist for configuration to succeed
+          keytool -genkeypair -keystore debug.keystore -storepass android \
             -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Add google-services.json (if secret is set)
+      - name: Add google-services.json from secret
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
-            echo "google-services.json added from secret."
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            python3 -m json.tool app/google-services.json > /dev/null && echo "google-services.json added."
           else
-            echo "::warning::GOOGLE_SERVICES_JSON secret not set - Firebase AI features will not work in this APK."
+            echo "::warning::GOOGLE_SERVICES_JSON secret not set - AI features will not work in this APK."
           fi
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-configuration-cache --stacktrace
+      - name: Build release APK
+        run: gradle assembleRelease --no-configuration-cache --stacktrace
 
       - name: Rename APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/NetThoiGian-v1.0-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk out/NetThoiGian-v1.0.apk
           ls -la out
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: NetThoiGian-apk
-          path: out/NetThoiGian-v1.0-debug.apk
+          path: out/NetThoiGian-v1.0.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -71,5 +90,5 @@ jobs:
           tag_name: apk-build-${{ github.run_number }}
           name: Nét Thời Gian - bản build ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          files: out/NetThoiGian-v1.0-debug.apk
+          files: out/NetThoiGian-v1.0.apk
           make_latest: true
